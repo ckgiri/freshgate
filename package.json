@@ -1,0 +1,47 @@
+{
+  "name": "freshgate",
+  "version": "0.1.0",
+  "description": "Block dependencies published too recently - a cooldown gate against hijacked npm releases.",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "bin": {
+    "freshgate": "./dist/cli.js"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "test": "npm run build && node --test \"test/*.test.mjs\"",
+    "prepublishOnly": "npm test"
+  },
+  "keywords": [
+    "security",
+    "supply-chain",
+    "npm",
+    "dependencies",
+    "lockfile",
+    "cooldown",
+    "minimum-release-age",
+    "ci"
+  ],
+  "author": "ckgiri",
+  "license": "MIT",
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "typescript": "^5.7.0"
+  }
+}
