@@ -1,47 +1,75 @@
 {
   "name": "freshgate",
-  "version": "0.1.0",
-  "description": "Block dependencies published too recently - a cooldown gate against hijacked npm releases.",
-  "type": "module",
-  "main": "./dist/index.js",
-  "types": "./dist/index.d.ts",
-  "exports": {
-    ".": {
-      "types": "./dist/index.d.ts",
-      "default": "./dist/index.js"
-    },
-    "./package.json": "./package.json"
+  "version": "0.1.1",
+  "description": "Block dependencies published too recently. A cooldown gate against hijacked npm releases for npm, pnpm, yarn and bun lockfiles, with GitHub Actions annotations and a typed API. Zero dependencies.",
+  "keywords": [
+    "security",
+    "supply-chain",
+    "supply-chain-security",
+    "npm",
+    "pnpm",
+    "yarn",
+    "bun",
+    "lockfile",
+    "dependencies",
+    "cooldown",
+    "minimum-release-age",
+    "release-age",
+    "malware",
+    "audit",
+    "ci",
+    "github-actions",
+    "typescript"
+  ],
+  "license": "MIT",
+  "author": "CK Giri <ckgdev@gmail.com>",
+  "funding": "https://github.com/ckgiri/freshgate?sponsor=1",
+  "homepage": "https://github.com/ckgiri/freshgate",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ckgiri/freshgate.git"
   },
+  "bugs": {
+    "url": "https://github.com/ckgiri/freshgate/issues"
+  },
+  "type": "module",
+  "sideEffects": false,
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
   "bin": {
     "freshgate": "./dist/cli.js"
   },
+  "exports": {
+    ".": {
+      "import": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      },
+      "require": {
+        "types": "./dist/index.d.cts",
+        "default": "./dist/index.cjs"
+      }
+    },
+    "./package.json": "./package.json"
+  },
   "files": [
     "dist",
-    "README.md",
-    "LICENSE"
+    "CHANGELOG.md"
   ],
   "engines": {
     "node": ">=20"
   },
   "scripts": {
-    "build": "tsc -p tsconfig.json",
-    "test": "npm run build && node --test \"test/*.test.mjs\"",
-    "prepublishOnly": "npm test"
+    "build": "tsup",
+    "test": "vitest run",
+    "typecheck": "tsc -p .",
+    "prepublishOnly": "npm run typecheck && npm test && npm run build"
   },
-  "keywords": [
-    "security",
-    "supply-chain",
-    "npm",
-    "dependencies",
-    "lockfile",
-    "cooldown",
-    "minimum-release-age",
-    "ci"
-  ],
-  "author": "ckgiri",
-  "license": "MIT",
   "devDependencies": {
-    "@types/node": "^22.10.0",
-    "typescript": "^5.7.0"
+    "@types/node": "^20.14.0",
+    "tsup": "^8.3.0",
+    "typescript": "^5.6.0",
+    "vitest": "^2.1.0"
   }
 }

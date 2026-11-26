@@ -1,8 +1,8 @@
-import { test } from "node:test";
-import assert from "node:assert/strict";
-import { parseLockfile } from "../dist/index.js";
+import { test, expect } from "vitest";
 
-const ids = (pkgs) => pkgs.map((p) => `${p.name}@${p.version}`).sort();
+import { parseLockfile } from "../src/index.js";
+
+const ids = (pkgs: Array<{ name: string; version: string }>) => pkgs.map((p) => `${p.name}@${p.version}`).sort();
 
 test("npm lockfile v3: nested, scoped, aliased; skips links, git and workspaces", () => {
   const lock = JSON.stringify({
@@ -18,7 +18,7 @@ test("npm lockfile v3: nested, scoped, aliased; skips links, git and workspaces"
       "packages/local": { name: "local", version: "0.0.1" },
     },
   });
-  assert.deepEqual(ids(parseLockfile(lock, "npm")), [
+  expect(ids(parseLockfile(lock, "npm"))).toEqual([
     "@babel/core@7.26.0",
     "lodash@3.10.1",
     "lodash@4.17.21",
@@ -35,7 +35,7 @@ test("npm lockfile v1: walks nested dependencies and aliases", () => {
       gitdep: { version: "git+https://github.com/x/y.git#abc" },
     },
   });
-  assert.deepEqual(ids(parseLockfile(lock, "npm")), ["debug@2.6.9", "express@4.18.2", "react@18.2.0"]);
+  expect(ids(parseLockfile(lock, "npm"))).toEqual(["debug@2.6.9", "express@4.18.2", "react@18.2.0"]);
 });
 
 test("pnpm lockfile v9", () => {
@@ -63,7 +63,7 @@ snapshots:
 
   react@18.3.1: {}
 `;
-  assert.deepEqual(ids(parseLockfile(lock, "pnpm")), ["@babel/core@7.26.0", "react@18.3.1"]);
+  expect(ids(parseLockfile(lock, "pnpm"))).toEqual(["@babel/core@7.26.0", "react@18.3.1"]);
 });
 
 test("pnpm lockfile v6 with peer suffixes", () => {
@@ -77,7 +77,7 @@ packages:
   /@types/node@22.0.0:
     resolution: {integrity: sha512-y}
 `;
-  assert.deepEqual(ids(parseLockfile(lock, "pnpm")), ["@types/node@22.0.0", "react-dom@18.3.1"]);
+  expect(ids(parseLockfile(lock, "pnpm"))).toEqual(["@types/node@22.0.0", "react-dom@18.3.1"]);
 });
 
 test("pnpm lockfile v5", () => {
@@ -91,7 +91,7 @@ packages:
   /@babel/core/7.20.0_supports-color@8.1.1:
     resolution: {integrity: sha512-y}
 `;
-  assert.deepEqual(ids(parseLockfile(lock, "pnpm")), ["@babel/core@7.20.0", "lodash@4.17.21"]);
+  expect(ids(parseLockfile(lock, "pnpm"))).toEqual(["@babel/core@7.20.0", "lodash@4.17.21"]);
 });
 
 test("yarn classic", () => {
@@ -115,7 +115,7 @@ my-alias@npm:react@^18.0.0:
   version "1.0.0"
   resolved "https://codeload.github.com/x/y/tar.gz/abc"
 `;
-  assert.deepEqual(ids(parseLockfile(lock, "yarn")), ["@babel/code-frame@7.24.0", "lodash@4.17.21", "react@18.3.1"]);
+  expect(ids(parseLockfile(lock, "yarn"))).toEqual(["@babel/code-frame@7.24.0", "lodash@4.17.21", "react@18.3.1"]);
 });
 
 test("yarn berry", () => {
@@ -134,7 +134,7 @@ test("yarn berry", () => {
   version: 4.17.21
   resolution: "lodash@npm:4.17.21"
 `;
-  assert.deepEqual(ids(parseLockfile(lock, "yarn")), ["@babel/core@7.26.0", "lodash@4.17.21"]);
+  expect(ids(parseLockfile(lock, "yarn"))).toEqual(["@babel/core@7.26.0", "lodash@4.17.21"]);
 });
 
 test("bun.lock (text, trailing commas)", () => {
@@ -148,5 +148,5 @@ test("bun.lock (text, trailing commas)", () => {
     "gh": ["gh@github:x/y#abc", {}],
   },
 }`;
-  assert.deepEqual(ids(parseLockfile(lock, "bun")), ["@types/node@22.0.0", "react@18.3.1"]);
+  expect(ids(parseLockfile(lock, "bun"))).toEqual(["@types/node@22.0.0", "react@18.3.1"]);
 });
